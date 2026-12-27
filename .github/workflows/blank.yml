@@ -1,15 +1,16 @@
-name: Сборка APK
+name: Сборка для Windows
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: for f in *.zip; do [ -f "$f" ] && unzip -o "$f"; done; true
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: 17}
-      - uses: gradle/actions/setup-gradle@v3
-        with: {gradle-version: '8.7'}
-      - run: gradle assembleDebug
+      - run: for f in *.zip; do [ -f "$f" ] && 7z x -y "$f"; done; true
+        shell: bash
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install
+      - run: npm run dist -- --publish never
       - uses: actions/upload-artifact@v4
-        with: {name: apk, path: app/build/outputs/apk/debug/*.apk}
+        with: {name: windows-exe, path: dist/*.exe}
+        
